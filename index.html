@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BNP</title><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F1F1F1"><meta name="apple-mobile-web-app-title" content="BNP"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F1F1;--surf:#fff;--ink:#1D1D1B;--mut:#6B6B68;--brand:#00915A;--brand-ink:#fff;--soft:#D6EBDF;--line:#DDE5DF;--neg:#B3402F;--pos:#0E7A4B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1713;--surf:#18231D;--ink:#EAF2ED;--mut:#9DB0A5;--brand:#3FBF8A;--brand-ink:#08150E;--soft:#1F3328;--line:#27382E;--neg:#F08B79;--pos:#5FD3A0}}
+:root[data-theme="dark"]{--bg:#0F1713;--surf:#18231D;--ink:#EAF2ED;--mut:#9DB0A5;--brand:#3FBF8A;--brand-ink:#08150E;--soft:#1F3328;--line:#27382E;--neg:#F08B79;--pos:#5FD3A0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,Segoe UI,sans-serif}
+body{max-width:480px;margin:0 auto;padding:0 16px 96px;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:16px 16px 10px;background:var(--bg);color:var(--ink)}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.01em}
+.ico{background:var(--surf);border:0;border-radius:50%;width:40px;height:40px}
+.hero{background:transparent;color:var(--ink);text-align:center;padding:14px 0 10px;margin:0 0 8px}
+.hero small{opacity:.8}
+.total{font-size:36px;font-weight:600;letter-spacing:-.02em;margin:4px 0 0}
+.grp{background:var(--surf);border-radius:12px;overflow:hidden}.acc{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.acc:last-child{border-bottom:0}.acc em{font-style:normal;color:var(--mut);margin-left:8px;font-size:20px}
+.acc b{display:block}.acc span{color:var(--mut);font-size:13px}
+.amt{font-weight:600;font-variant-numeric:tabular-nums}
+h2{font-size:16px;margin:22px 0 8px}
+.tx{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tx span{color:var(--mut);font-size:13px;display:block}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf)}
+.btn{width:100%;margin-top:20px;padding:15px;border:0;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-weight:600}
+.err{color:var(--neg);font-size:14px;margin:10px 0 0;min-height:20px}
+.card{border-radius:20px;padding:22px;color:#fff;background:linear-gradient(135deg,#0E5A3C,#1E8F63);aspect-ratio:1.6;display:flex;flex-direction:column;justify-content:space-between;transition:filter .3s,opacity .3s}
+.card.off{filter:grayscale(1);opacity:.55}
+.card .n{font-size:20px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row span{color:var(--mut);font-size:13px;display:block}
+.sw{appearance:none;width:50px;height:30px;border-radius:30px;background:var(--line);position:relative;border:0;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--brand)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--surf);border-radius:32px;box-shadow:0 2px 14px rgba(0,0,0,.14)}
+nav div{max-width:480px;margin:0 auto;display:flex}
+nav i{font-style:normal;font-size:20px;display:block}nav button{flex:1;padding:8px 0;border:0;background:none;color:var(--mut);font-size:12px;font-weight:600}
+nav button[aria-selected="true"]{color:var(--brand)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Mes comptes</h1><button class="ico" id="eye" aria-label="Masquer les montants" style="width:auto;height:40px;padding:0 16px;border-radius:20px;font:600 14px/1 inherit;color:inherit">Voir tout</button></header>
+
+<main>
+<section id="v-comptes">
+  <div class="hero"><small>Total de mes comptes</small><p class="total" id="total"></p></div>
+  <div id="accs"></div>
+  <h2>Dernières opérations</h2>
+  <div id="txs" class="grp"></div>
+</section>
+
+<section id="v-virement" hidden>
+  <h2>Nouveau virement</h2>
+  <label for="src">Depuis</label><select id="src"></select>
+  <label for="ben">Vers</label>
+  <select id="ben"><option>Camille Martin</option><option>Loyer – Agence Dupont</option><option>Julien Bernard</option></select>
+  <label for="amt">Montant (€)</label><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00">
+  <label for="lbl">Motif</label><input id="lbl" type="text" maxlength="40" placeholder="Ex. : Remboursement dîner">
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn" id="send">Envoyer le virement</button>
+</section>
+
+<section id="v-carte" hidden>
+  <h2>Ma carte Visa</h2>
+  <div class="card" id="card"><b>BNP</b><div class="n">•••• •••• •••• 4821</div><div>Zinebi Salim &nbsp; 09/28</div></div>
+  <div class="row"><div>Carte active<span>Désactivez-la en cas de perte</span></div><button class="sw" id="s-card" role="switch" aria-checked="true" aria-label="Carte active"></button></div>
+  <div class="row"><div>Paiements en ligne<span>Achats sur internet</span></div><button class="sw" id="s-web" role="switch" aria-checked="true" aria-label="Paiements en ligne"></button></div>
+  <div class="row"><div>Paiement sans contact<span>Jusqu’à 50 €</span></div><button class="sw" id="s-nfc" role="switch" aria-checked="true" aria-label="Paiement sans contact"></button></div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<nav><div role="tablist">
+  <button role="tab" data-v="comptes" aria-selected="true"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></i>Mes comptes</button>
+  <button role="tab" data-v="virement" aria-selected="false"><i>⇄</i>Virements</button>
+  <button role="tab" data-v="carte" aria-selected="false"><i>💳</i>Cartes</button>
+</div></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const S={hide:false,
+ accs:[{id:'cc',name:'Compte courant',sub:'FR76 •••• 3021',bal:426192.23},{id:'la',name:'Livret A',sub:'FR76 •••• 7754',bal:8150.00},{id:'ldd',name:'LDDS',sub:'FR76 •••• 1190',bal:3200.00}],
+ tx:[['Zinebi Salim → Chevaux','Virement · Aujourd’hui','Aujourd’hui',-1300]]};
+const show=n=>S.hide?'•••• €':eur(n);
+function render(){
+  $('total').textContent=show(S.accs.reduce((a,b)=>a+b.bal,0));
+  const row=a=>`<div class="acc"><div><b>${a.name}</b><span>${a.sub}</span></div><div><span class="amt" style="color:var(--ink);font-size:16px">${show(a.bal)}</span><em>›</em></div></div>`;
+  $('accs').innerHTML='<h2>M. Zinebi Salim</h2><h2>Comptes courants</h2><div class="grp">'+S.accs.slice(0,1).map(row).join('')+'</div><h2>Épargne</h2><div class="grp">'+S.accs.slice(1).map(row).join('')+'</div><h2>Crédit</h2><div class="grp">'+row({name:'Prêt personnel',sub:'N° •••• 0922',bal:0})+'</div><div class="grp" style="margin-top:16px"><div class="acc"><div><b>Ajouter un compte externe</b><span>Regroupez vos comptes d’autres banques.</span></div><em>›</em></div></div>';
+  $('txs').innerHTML=S.tx.map(t=>`<div class="tx"><div>${t[0]}<span>${t[1]}</span></div><div class="amt ${t[3]<0?'neg':'pos'}">${S.hide?'•••• €':(t[3]>0?'+':'')+eur(t[3])}</div></div>`).join('');
+  $('src').innerHTML=S.accs.filter(a=>a.id!=='ldd').map(a=>`<option value="${a.id}">${a.name} – ${show(a.bal)}</option>`).join('');
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['comptes','virement','carte'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v);
+  window.scrollTo(0,0);
+});
+$('eye').onclick=()=>{S.hide=!S.hide;$('eye').setAttribute('aria-label',S.hide?'Afficher les montants':'Masquer les montants');render()};
+$('send').onclick=()=>{
+  const a=S.accs.find(x=>x.id===$('src').value),v=parseFloat($('amt').value);
+  if(!(v>0)){$('err').textContent='Saisissez un montant supérieur à 0 €.';return}
+  if(v>a.bal){$('err').textContent='Solde insuffisant : il reste '+eur(a.bal)+' sur ce compte.';return}
+  $('err').textContent='';
+  a.bal=Math.round((a.bal-v)*100)/100;
+  S.tx.unshift([$('ben').value,'Virement'+($('lbl').value?' · '+$('lbl').value:'')+' · Aujourd’hui','Aujourd’hui',-v]);
+  $('amt').value='';$('lbl').value='';render();
+  document.querySelector('nav button[data-v="comptes"]').click();
+  toast('Virement envoyé : '+eur(v));
+};
+document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{
+  const on=s.getAttribute('aria-checked')!=='true';s.setAttribute('aria-checked',on);
+  if(s.id==='s-card'){$('card').classList.toggle('off',!on);toast(on?'Carte activée':'Carte désactivée')}
+});
+render();
+</script>
+</body>
+</html>
