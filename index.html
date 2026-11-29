@@ -50,9 +50,24 @@ nav button[aria-selected="true"]{color:var(--brand)}
 .toast.on{opacity:1}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#lock{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px)}
+#lock.off{display:none}
+#lock h1{font-size:22px;margin:0 0 6px}
+#lock p{margin:0 0 22px;color:var(--mut);font-size:15px;text-align:center;min-height:20px}
+#dots{display:flex;gap:16px;margin-bottom:34px}
+#dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand)}
+#dots i.on{background:var(--brand)}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
+#pad button{width:76px;height:76px;border-radius:50%;border:0;background:var(--surf);color:var(--ink);font:600 28px Figtree,system-ui,sans-serif}
+#pad button.s{background:none;font-size:15px;color:var(--brand)}
+#lock.shake #dots{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
+<div id="lock"><h1>BNP</h1><p id="lmsg">Créez votre code à 4 chiffres</p><div id="dots"><i></i><i></i><i></i><i></i></div><div id="pad"></div></div>
+
 <header><h1>Mes comptes</h1><button class="ico" id="eye" aria-label="Masquer les montants" style="width:auto;height:40px;padding:0 16px;border-radius:20px;font:600 14px/1 inherit;color:inherit">Voir tout</button></header>
 
 <main>
@@ -127,6 +142,69 @@ document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{
   if(s.id==='s-card'){$('card').classList.toggle('off',!on);toast(on?'Carte activée':'Carte désactivée')}
 });
 render();
+</script>
+<script>
+(function(){
+var K='bnp_pin',C='bnp_cred',lock=document.getElementById('lock'),msg=document.getElementById('lmsg'),pad=document.getElementById('pad'),dots=document.querySelectorAll('#dots i');
+var buf='',first='',mode=null,bio=false;
+function st(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+async function hash(p){try{var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bnp:'+p));return Array.from(new Uint8Array(d)).map(function(b){return b.toString(16).padStart(2,'0')}).join('')}catch(e){return 'p:'+p}}
+function draw(){dots.forEach(function(d,i){d.className=i<buf.length?'on':''})}
+function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function chal(){return crypto.getRandomValues(new Uint8Array(32))}
+function open(){lock.className='off';buf='';draw()}
+function wrong(t){msg.textContent=t;lock.classList.add('shake');setTimeout(function(){lock.classList.remove('shake')},400);buf='';draw()}
+async function enrollBio(){
+  try{
+    if(!window.PublicKeyCredential||!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return;
+    var c=await navigator.credentials.create({publicKey:{challenge:chal(),rp:{name:'BNP'},user:{id:chal().slice(0,16),name:'bnp',displayName:'BNP'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    st(C,b64(c.rawId));bio=true;
+  }catch(e){}
+}
+async function tryBio(){
+  var id=st(C);if(!id)return;
+  try{
+    await navigator.credentials.get({publicKey:{challenge:chal(),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});
+    open();
+  }catch(e){}
+}
+async function press(n){
+  if(buf.length>=4)return;buf+=n;draw();
+  if(buf.length<4)return;
+  var pin=await hash(buf);
+  if(mode==='create'){
+    first=pin;buf='';mode='confirm';msg.textContent='Confirmez votre code';setTimeout(draw,150);
+  }else if(mode==='confirm'){
+    if(pin===first){st(K,pin);mode='unlock';msg.textContent='Code enregistré. Activer Face ID ?';askBio()}
+    else{mode='create';first='';wrong('Les codes diffèrent. Recommencez')}
+  }else{
+    if(pin===st(K))open();else wrong('Code incorrect')
+  }
+}
+function askBio(){
+  pad.innerHTML='<button class="s" style="grid-column:1/4;width:auto;height:auto;padding:16px 24px;border-radius:30px;background:var(--brand);color:#fff;font-size:17px" id="ybio">Activer Face ID</button><button class="s" style="grid-column:1/4;width:auto;height:auto;padding:12px" id="nbio">Plus tard</button>';
+  document.getElementById('ybio').onclick=async function(){await enrollBio();build();open()};
+  document.getElementById('nbio').onclick=function(){build();open()};
+}
+function build(){
+  pad.innerHTML='';
+  [1,2,3,4,5,6,7,8,9,'bio',0,'del'].forEach(function(k){
+    var b=document.createElement('button');
+    if(k==='bio'){if(st(C)){b.className='s';b.textContent='Face ID';b.onclick=tryBio}else{b.style.visibility='hidden'}}
+    else if(k==='del'){b.className='s';b.textContent='Effacer';b.onclick=function(){buf=buf.slice(0,-1);draw()}}
+    else{b.textContent=k;b.onclick=function(){press(String(k))}}
+    pad.appendChild(b);
+  });
+}
+function show(){
+  lock.className='';buf='';draw();
+  if(st(K)){mode='unlock';msg.textContent='Entrez votre code';build();if(st(C)&&!document.hidden)tryBio()}
+  else{mode='create';msg.textContent='Créez votre code à 4 chiffres';build()}
+}
+show();
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(st(K))show()}else if(st(K)&&st(C)&&lock.className!=='off')tryBio()});
+})();
 </script>
 </body>
 </html>
