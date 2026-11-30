@@ -227,7 +227,7 @@ async function press(n){
   if(mode==='create'){
     first=pin;buf='';mode='confirm';msg.textContent='Confirmez votre code';setTimeout(draw,150);
   }else if(mode==='confirm'){
-    if(pin===first){st(K,pin);mode='unlock';msg.textContent='Code enregistré. Activer Face ID ?';askBio()}
+    if(pin===first){st(K,pin);mode='unlock';build();open()}
     else{mode='create';first='';wrong('Les codes diffèrent. Recommencez')}
   }else{
     if(pin===st(K))open();else wrong('Code incorrect')
@@ -242,7 +242,7 @@ function build(){
   pad.innerHTML='';
   [1,2,3,4,5,6,7,8,9,'bio',0,'del'].forEach(function(k){
     var b=document.createElement('button');
-    if(k==='bio'){if(st(C)){b.className='s';b.textContent='Face ID';b.onclick=tryBio}else{b.style.visibility='hidden'}}
+    if(k==='bio'){b.className='s';b.textContent='Face ID';b.disabled=true;b.style.opacity='.35'}
     else if(k==='del'){b.className='s';b.textContent='Effacer';b.onclick=function(){buf=buf.slice(0,-1);draw()}}
     else{b.textContent=k;b.onclick=function(){press(String(k))}}
     pad.appendChild(b);
@@ -253,7 +253,7 @@ function show(){
   if(st(K)){mode='unlock';msg.textContent='Saisissez votre code secret';build()}
   else{mode='create';msg.textContent='Créez votre code à 4 chiffres';build()}
 }
-document.getElementById('wgo').onclick=function(){welcome.className='off';if(mode==='unlock'&&st(C))tryBio()};
+document.getElementById('wgo').onclick=function(){welcome.className='off';};
 document.getElementById('forgot').onclick=function(e){e.preventDefault();if(confirm('Réinitialiser le code et en créer un nouveau ?')){try{localStorage.removeItem(K);localStorage.removeItem(C)}catch(x){}bio=false;show()}};
 show();
 document.addEventListener('visibilitychange',function(){if(document.hidden&&st(K))show()});
